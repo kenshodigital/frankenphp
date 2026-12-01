@@ -9,12 +9,11 @@ for template in .github/scripts/templates/*.yaml; do
   # Maps definition.
   definition="$(basename "${template}" ".yaml")"
 
-  # Parses version constraints and base.
-  [[ "${definition}" =~ ^([0-9]+)-php([0-9]+\.[0-9]+)-([a-z]+[0-9.]*[0-9](-dev)?)$ ]]
+  # Parses version constraints.
+  [[ "${definition}" =~ ^([0-9]+)-php([0-9]+\.[0-9]+)(-dev)?$ ]]
   frankenphp_version_major="${BASH_REMATCH[1]}"
   php_version_major_minor="${BASH_REMATCH[2]}"
-  base="${BASH_REMATCH[3]}"
-  dev="${BASH_REMATCH[4]}"
+  dev="${BASH_REMATCH[3]}"
 
 
   # Fetches FrankenPHP release info from repository.
