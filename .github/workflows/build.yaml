@@ -1,57 +1,30 @@
 name: Build
-run-name: Build ${{ inputs.definition }}
+run-name: Build
 
 on:
-  workflow_dispatch:
-    inputs:
-      definition:
-        description: Definition
-        required: true
-        type: choice
-        options:
-          - 1-php8.2
-          - 1-php8.2-dev
-          - 1-php8.3
-          - 1-php8.3-dev
-          - 1-php8.4
-          - 1-php8.4-dev
-          - 1-php8.5
-          - 1-php8.5-dev
-          - 1-php8.6
-          - 1-php8.6-dev
+  repository_dispatch:
+    types:
+      - updated
+
+concurrency:
+  group: build
 
 jobs:
-  prepare:
-    name: Prepare
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    outputs:
-      tags: ${{ steps.tags.outputs.result }}
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.ref_name }}
-
-      - name: Get tags from definition
-        id: tags
-        uses: mikefarah/yq@master
-        with:
-          cmd: yq '.tags[] | "\(.)"' "image/${{ inputs.definition }}.yaml"
-
   build:
+    name: Build ${{ matrix.version }}
     uses: docker/github-builder/.github/workflows/build.yml@v1
-    needs:
-      - prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ github.event.client_payload.matrix }}
     permissions:
       contents: read
       id-token: write
       packages: write
     with:
-      file: image/${{ inputs.definition }}.yaml
+      file: image/${{ matrix.definition }}.yaml
       meta-images: ghcr.io/${{ github.repository }}
-      meta-tags: ${{ needs.prepare.outputs.tags }}
+      meta-tags: ${{ matrix.tags }}
       output: image
       platforms: |
         linux/amd64

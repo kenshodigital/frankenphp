@@ -9,24 +9,24 @@ on:
     - cron: 0 0 * * *
 
 concurrency:
-  group: Update
+  group: update
 
 jobs:
   update:
     name: Update
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
-      actions: write
       contents: write
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+          ref: ${{ github.ref }}
 
       - name: Update definitions
         env:
-          CI: true
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GIT_AUTHOR_NAME: github-actions[bot]

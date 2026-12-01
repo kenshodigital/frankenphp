@@ -3,7 +3,7 @@ set -euo pipefail
 shopt -s nullglob
 IFS=$'\n\t'
 
-# Works through templates and update definitions.
+# Works through templates, updates definitions.
 for template in .github/scripts/templates/*.yaml; do
 
   # Maps definition.
@@ -96,6 +96,7 @@ for template in .github/scripts/templates/*.yaml; do
     COMPOSER_VERSION=""
   fi
 
+
   # Exports variables for template.
   export FRANKENPHP_VERSION
   export FRANKENPHP_VERSION_MAJOR
@@ -111,27 +112,43 @@ for template in .github/scripts/templates/*.yaml; do
     '${FRANKENPHP_VERSION},${FRANKENPHP_VERSION_MAJOR},${FRANKENPHP_VERSION_MAJOR_MINOR},${PHP_VERSION},${PHP_VERSION_MAJOR_MINOR},${COMPOSER_VERSION},${RELEASE_DATE}' \
     < "${template}" \
     > "image/${definition}.yaml"
-
-
-  # Checks for changes, updates
-  # repository and dispatches build.
-  if [[ "${CI:-}" == "true" && -n "$(git status --porcelain)" ]]; then
-
-    # Commits changes.
-    git add image
-    git commit -m "Updates definition ${definition}"
-
-    # Pushes changes. Rebases, waits and
-    # retries three times on conflict.
-    for _ in 1 2 3; do
-      if git push; then
-
-        # Dispatches build.
-        gh workflow run build.yaml --field definition="${definition}"
-        break;
-      fi
-      git pull --rebase origin main
-      sleep 3
-    done
-  fi
 done
+
+
+# Checks for changes, updates
+# repository, dispatches build.
+if [[ "${GITHUB_REF:-}" == 'refs/heads/main' && -n "$(git status --porcelain -- 'image/*.yaml')" ]]; then
+
+  # Commits changes.
+  git add -- 'image/*.yaml'
+  git commit -m 'Updates image definitions'
+
+  # Pushes changes. Rebases, waits and
+  # retries three times on conflict.
+  for _ in 1 2 3; do
+    if git push; then
+
+      # Builds matrix.
+      matrix="$(
+        for file in $(git diff --diff-filter='d' --name-only "${GITHUB_SHA}" HEAD -- 'image/*.yaml'); do
+          DEFINITION="$(basename "${file}" '.yaml')" \
+            yq --output-format='json' '{
+              "definition": strenv(DEFINITION),
+              "version": .tags[-1],
+              "tags": (.tags | join("\n"))
+            }' "${file}"
+        done | jq --slurp --compact-output
+      )"
+
+      # Dispatches event.
+      jq \
+        --argjson matrix "${matrix}" \
+        --null-input \
+        '{event_type: "updated", client_payload: {$matrix}}' \
+      | gh api "repos/${GH_REPO}/dispatches" --input -
+      break;
+    fi
+    git pull --rebase
+    sleep 3
+  done
+fi
