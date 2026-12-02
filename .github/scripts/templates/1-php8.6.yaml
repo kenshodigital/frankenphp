@@ -5,23 +5,11 @@ image: ghcr.io/kenshodigital/frankenphp
 variant: runtime
 tags:
   - ${FRANKENPHP_VERSION_MAJOR}-php${PHP_VERSION_MAJOR_MINOR}
-  - ${FRANKENPHP_VERSION_MAJOR}-php${PHP_VERSION_MAJOR_MINOR}-alpine
-  - ${FRANKENPHP_VERSION_MAJOR}-php${PHP_VERSION_MAJOR_MINOR}-alpine3.24
   - ${FRANKENPHP_VERSION_MAJOR}-php${PHP_VERSION}
-  - ${FRANKENPHP_VERSION_MAJOR}-php${PHP_VERSION}-alpine
-  - ${FRANKENPHP_VERSION_MAJOR}-php${PHP_VERSION}-alpine3.24
   - ${FRANKENPHP_VERSION_MAJOR_MINOR}-php${PHP_VERSION_MAJOR_MINOR}
-  - ${FRANKENPHP_VERSION_MAJOR_MINOR}-php${PHP_VERSION_MAJOR_MINOR}-alpine
-  - ${FRANKENPHP_VERSION_MAJOR_MINOR}-php${PHP_VERSION_MAJOR_MINOR}-alpine3.24
   - ${FRANKENPHP_VERSION_MAJOR_MINOR}-php${PHP_VERSION}
-  - ${FRANKENPHP_VERSION_MAJOR_MINOR}-php${PHP_VERSION}-alpine
-  - ${FRANKENPHP_VERSION_MAJOR_MINOR}-php${PHP_VERSION}-alpine3.24
   - ${FRANKENPHP_VERSION}-php${PHP_VERSION_MAJOR_MINOR}
-  - ${FRANKENPHP_VERSION}-php${PHP_VERSION_MAJOR_MINOR}-alpine
-  - ${FRANKENPHP_VERSION}-php${PHP_VERSION_MAJOR_MINOR}-alpine3.24
   - ${FRANKENPHP_VERSION}-php${PHP_VERSION}
-  - ${FRANKENPHP_VERSION}-php${PHP_VERSION}-alpine
-  - ${FRANKENPHP_VERSION}-php${PHP_VERSION}-alpine3.24
 
 platforms:
   - linux/amd64
@@ -99,15 +87,14 @@ contents:
           runs: |
             spc doctor
             spc build:frankenphp \
-              "brotli,ctype,curl,dom,fileinfo,filter,iconv,intl,libxml,mbregex,mbstring,opcache,openssl,password-argon2,pdo,pdo_sqlite,session,simplexml,sodium,tokenizer,xml,zlib,zstd" \
-              --dl-custom-git=frankenphp:v${FRANKENPHP_VERSION}:https://github.com/php/frankenphp \
-              --dl-custom-git=php-src:php-${PHP_VERSION}:https://github.com/php/php-src \
+              'brotli,ctype,curl,dom,fileinfo,filter,iconv,intl,libxml,mbregex,mbstring,opcache,openssl,password-argon2,pdo,pdo_sqlite,session,simplexml,sodium,sqlite3,tokenizer,xml,zlib,zstd' \
+              --dl-custom-git='frankenphp:v${FRANKENPHP_VERSION}:https://github.com/php/frankenphp' \
               --dl-parallel=10 \
               --dl-prefer-binary \
               --dl-retry=5 \
-              --dl-with-php=${PHP_VERSION_MAJOR_MINOR} \
+              --dl-with-php='${PHP_VERSION}' \
               --enable-zts \
-              --with-libs="nghttp2,nghttp3,ngtcp2" \
+              --with-libs='nghttp2,nghttp3,ngtcp2' \
               --with-upx-pack
       paths:
         - type: directory

@@ -5,23 +5,11 @@ image: ghcr.io/kenshodigital/frankenphp
 variant: dev
 tags:
   - ${FRANKENPHP_VERSION_MAJOR}-php${PHP_VERSION_MAJOR_MINOR}-dev
-  - ${FRANKENPHP_VERSION_MAJOR}-php${PHP_VERSION_MAJOR_MINOR}-alpine-dev
-  - ${FRANKENPHP_VERSION_MAJOR}-php${PHP_VERSION_MAJOR_MINOR}-alpine3.24-dev
   - ${FRANKENPHP_VERSION_MAJOR}-php${PHP_VERSION}-dev
-  - ${FRANKENPHP_VERSION_MAJOR}-php${PHP_VERSION}-alpine-dev
-  - ${FRANKENPHP_VERSION_MAJOR}-php${PHP_VERSION}-alpine3.24-dev
   - ${FRANKENPHP_VERSION_MAJOR_MINOR}-php${PHP_VERSION_MAJOR_MINOR}-dev
-  - ${FRANKENPHP_VERSION_MAJOR_MINOR}-php${PHP_VERSION_MAJOR_MINOR}-alpine-dev
-  - ${FRANKENPHP_VERSION_MAJOR_MINOR}-php${PHP_VERSION_MAJOR_MINOR}-alpine3.24-dev
   - ${FRANKENPHP_VERSION_MAJOR_MINOR}-php${PHP_VERSION}-dev
-  - ${FRANKENPHP_VERSION_MAJOR_MINOR}-php${PHP_VERSION}-alpine-dev
-  - ${FRANKENPHP_VERSION_MAJOR_MINOR}-php${PHP_VERSION}-alpine3.24-dev
   - ${FRANKENPHP_VERSION}-php${PHP_VERSION_MAJOR_MINOR}-dev
-  - ${FRANKENPHP_VERSION}-php${PHP_VERSION_MAJOR_MINOR}-alpine-dev
-  - ${FRANKENPHP_VERSION}-php${PHP_VERSION_MAJOR_MINOR}-alpine3.24-dev
   - ${FRANKENPHP_VERSION}-php${PHP_VERSION}-dev
-  - ${FRANKENPHP_VERSION}-php${PHP_VERSION}-alpine-dev
-  - ${FRANKENPHP_VERSION}-php${PHP_VERSION}-alpine3.24-dev
 
 platforms:
   - linux/amd64
@@ -110,27 +98,26 @@ contents:
             spc install-pkg upx
         - name: build
           privileged: true
-          environment:
-            SPC_TARGET: native-native-musl -dynamic
           secrets:
             - id: GIT_AUTH_TOKEN
               env: GITHUB_TOKEN
           runs: |
+            arch="$(uname -m)"
+            [[ "${arch}" == 'arm64' ]] && arch='aarch64'
+            export SPC_TARGET="${arch}-linux-musl -dynamic"
+
             spc doctor
             spc build:php \
-              "brotli,ctype,curl,dom,fileinfo,filter,iconv,intl,libxml,mbregex,mbstring,opcache,openssl,password-argon2,phar,pdo,pdo_sqlite,session,simplexml,sodium,tokenizer,xml,xmlwriter,zip,zlib,zstd" \
+              'brotli,ctype,curl,dom,fileinfo,filter,iconv,intl,libxml,mbregex,mbstring,opcache,openssl,password-argon2,phar,pdo,pdo_sqlite,session,simplexml,sodium,sqlite3,tokenizer,xml,xmlwriter,zip,zlib,zstd' \
               --build-cli \
-              --build-embed \
               --build-frankenphp \
-              --build-shared=xdebug \
-              --dl-custom-git=frankenphp:v${FRANKENPHP_VERSION}:https://github.com/php/frankenphp \
-              --dl-custom-git=php-src:php-${PHP_VERSION}:https://github.com/php/php-src \
+              --build-shared='xdebug' \
+              --dl-custom-git='frankenphp:v${FRANKENPHP_VERSION}:https://github.com/php/frankenphp' \
               --dl-parallel=10 \
               --dl-prefer-binary \
               --dl-retry=5 \
-              --dl-with-php=${PHP_VERSION_MAJOR_MINOR} \
+              --dl-with-php='${PHP_VERSION}' \
               --enable-zts \
-              --with-libs="nghttp2,nghttp3,ngtcp2" \
               --with-upx-pack
       paths:
         - type: directory
