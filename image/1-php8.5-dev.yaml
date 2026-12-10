@@ -16,13 +16,13 @@ platforms:
   - linux/arm64
 
 dates:
-  release: 2026-12-03
+  release: 2026-12-09
 
 vars:
-  RELEASE_DATE: 2026-12-03
+  RELEASE_DATE: 2026-12-09
   FRANKENPHP_VERSION: 1.14.1
   PHP_VERSION: 8.5.13
-  COMPOSER_VERSION: 2.11.3
+  COMPOSER_VERSION: 2.11.4
 
 contents:
   repositories:
@@ -44,7 +44,7 @@ contents:
     - url: https://raw.githubusercontent.com/php/frankenphp/refs/tags/v1.14.1/package/content/index.php
       path: /srv/public/index.php
       mode: "0755"
-    - url: https://github.com/composer/composer/releases/download/2.11.3/composer.phar
+    - url: https://github.com/composer/composer/releases/download/2.11.4/composer.phar
       path: /usr/local/bin/composer
       mode: "0755"
     - url: https://composer.github.io/snapshots.pub
