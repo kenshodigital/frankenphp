@@ -72,27 +72,11 @@ contents:
           - ca-certificates-bundle
           - curl
           - musl
+        files:
+          - url: https://dl.static-php.dev/v3/spc-bin/nightly/spc-linux-${ARCH}
+            path: /usr/local/bin/spc
+            mode: "0755"
       pipeline:
-        - name: download
-          privileged: true
-          runs: |
-            curl \
-            --fail \
-            --location \
-            --output '/usr/local/bin/spc' \
-            --silent \
-            "https://dl.static-php.dev/v3/spc-bin/nightly/spc-linux-${ARCH}"
-
-            chmod +x /usr/local/bin/spc
-        - name: setup
-          privileged: true
-          secrets:
-            - id: GIT_AUTH_TOKEN
-              env: GITHUB_TOKEN
-          runs: |
-            apk update
-            spc doctor --auto-fix
-            spc install-pkg upx
         - name: build
           privileged: true
           environment:
@@ -101,7 +85,8 @@ contents:
             - id: GIT_AUTH_TOKEN
               env: GITHUB_TOKEN
           runs: |
-            spc doctor
+            spc doctor --auto-fix
+            spc install-pkg upx
             spc build:php \
               'brotli,ctype,curl,dom,fileinfo,filter,iconv,intl,libxml,mbregex,mbstring,opcache,openssl,password-argon2,phar,pdo,pdo_sqlite,session,simplexml,sodium,sqlite3,tokenizer,xml,xmlwriter,zip,zlib,zstd' \
               --build-cli \
