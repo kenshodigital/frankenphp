@@ -7,7 +7,7 @@ IFS=$'\n\t'
 for template in .github/scripts/templates/*.yaml; do
 
   # Maps definition.
-  definition="$(basename "${template}" ".yaml")"
+  definition="$(basename "${template}" '.yaml')"
 
   # Parses version constraints.
   [[ "${definition}" =~ ^([0-9]+)-php([0-9]+\.[0-9]+)(-dev)?$ ]]
@@ -18,15 +18,15 @@ for template in .github/scripts/templates/*.yaml; do
 
   # Fetches FrankenPHP release info from repository.
   frankenphp_release="$(
-    curl --fail --silent \
+    curl --fail --silent --show-error --location \
       -H "Authorization: Bearer ${GH_TOKEN:-${GITHUB_TOKEN}}" \
-      "https://api.github.com/repos/php/frankenphp/releases" \
+      'https://api.github.com/repos/php/frankenphp/releases' \
     | jq \
       --arg prefix "v${frankenphp_version_major}." \
       '[.[] | select(.tag_name | startswith($prefix)) | select(.prerelease == false and .draft == false)] | first // empty'
   )"
   if [[ -z "${frankenphp_release}" ]]; then
-    continue;
+    continue
   fi
 
   # Parses latest FrankenPHP tag from release info.
@@ -44,14 +44,14 @@ for template in .github/scripts/templates/*.yaml; do
 
   # Fetches PHP release info from repository.
   php_release="$(
-    curl --fail --silent \
+    curl --fail --silent --show-error --location \
       "https://www.php.net/releases/?json=1&version=${php_version_major_minor}"
   )"
   if [[ -z "${php_release}" ]]; then
     continue
   fi
   if [[ -n "$(jq --raw-output '.error // empty' <<< "${php_release}")" ]]; then
-    continue;
+    continue
   fi
 
   # Parses latest PHP version from release info.
@@ -59,8 +59,8 @@ for template in .github/scripts/templates/*.yaml; do
   PHP_VERSION_MAJOR_MINOR="${php_version_major_minor}"
 
   # Parses latest PHP release date from release info.
-  if [[ "$(uname -s)" == "Darwin" ]]; then
-    php_release_date="$(LC_ALL=C date -j -f "%d %b %Y" "$(jq --raw-output '.date' <<< "${php_release}")" +%Y-%m-%d)"
+  if [[ "$(uname -s)" == 'Darwin' ]]; then
+    php_release_date="$(LC_ALL=C date -j -f '%d %b %Y' "$(jq --raw-output '.date' <<< "${php_release}")" +%Y-%m-%d)"
   else
     php_release_date="$(LC_ALL=C date -d "$(jq --raw-output '.date' <<< "${php_release}")" +%Y-%m-%d)"
   fi
@@ -72,13 +72,13 @@ for template in .github/scripts/templates/*.yaml; do
   # Fetches Composer release info from repository.
   if [[ -n "${dev}" ]]; then
     composer_release="$(
-      curl --fail --silent \
+      curl --fail --silent --show-error --location \
         -H "Authorization: Bearer ${GH_TOKEN:-${GITHUB_TOKEN}}" \
-        "https://api.github.com/repos/composer/composer/releases" \
+        'https://api.github.com/repos/composer/composer/releases' \
       | jq '[.[] | select(.prerelease == false and .draft == false)] | first // empty'
     )"
     if [[ -z "${composer_release}" ]]; then
-      continue;
+      continue
     fi
 
     # Parses latest Composer tag from release info.
@@ -146,7 +146,7 @@ if [[ "${GITHUB_REF:-}" == 'refs/heads/main' && -n "$(git status --porcelain -- 
         --null-input \
         '{event_type: "updated", client_payload: {$matrix}}' \
       | gh api "repos/${GH_REPO}/dispatches" --input -
-      break;
+      break
     fi
     git pull --rebase
     sleep 3
