@@ -4,24 +4,24 @@ name: FrankenPHP
 image: ghcr.io/kenshodigital/frankenphp
 variant: runtime
 tags:
-  - ${FRANKENPHP_VERSION_MAJOR}-php${PHP_VERSION_MAJOR_MINOR}
-  - ${FRANKENPHP_VERSION_MAJOR}-php${PHP_VERSION}
-  - ${FRANKENPHP_VERSION_MAJOR_MINOR}-php${PHP_VERSION_MAJOR_MINOR}
-  - ${FRANKENPHP_VERSION_MAJOR_MINOR}-php${PHP_VERSION}
-  - ${FRANKENPHP_VERSION}-php${PHP_VERSION_MAJOR_MINOR}
-  - ${FRANKENPHP_VERSION}-php${PHP_VERSION}
+  - ${TEMPLATE_FRANKENPHP_VERSION_MAJOR}-php${TEMPLATE_PHP_VERSION_MAJOR_MINOR}
+  - ${TEMPLATE_FRANKENPHP_VERSION_MAJOR}-php${TEMPLATE_PHP_VERSION}
+  - ${TEMPLATE_FRANKENPHP_VERSION_MAJOR_MINOR}-php${TEMPLATE_PHP_VERSION_MAJOR_MINOR}
+  - ${TEMPLATE_FRANKENPHP_VERSION_MAJOR_MINOR}-php${TEMPLATE_PHP_VERSION}
+  - ${TEMPLATE_FRANKENPHP_VERSION}-php${TEMPLATE_PHP_VERSION_MAJOR_MINOR}
+  - ${TEMPLATE_FRANKENPHP_VERSION}-php${TEMPLATE_PHP_VERSION}
 
 platforms:
   - linux/amd64
   - linux/arm64
 
 dates:
-  release: ${RELEASE_DATE}
+  release: ${TEMPLATE_RELEASE_DATE}
 
 vars:
-  RELEASE_DATE: ${RELEASE_DATE}
-  FRANKENPHP_VERSION: ${FRANKENPHP_VERSION}
-  PHP_VERSION: ${PHP_VERSION}
+  ARCH: '#{ target.arch == "arm64" ? "aarch64" : "amd64" }'
+  FRANKENPHP_VERSION: ${TEMPLATE_FRANKENPHP_VERSION}
+  PHP_VERSION: ${TEMPLATE_PHP_VERSION}
 
 contents:
   repositories:
@@ -59,15 +59,12 @@ contents:
         - name: download
           privileged: true
           runs: |
-            arch="$(uname -m)"
-            [[ "${arch}" == 'arm64' ]] && arch='aarch64'
-
             curl \
             --fail \
             --location \
             --output '/usr/local/bin/spc' \
             --silent \
-            "https://dl.static-php.dev/v3/spc-bin/nightly/spc-linux-${arch}"
+            "https://dl.static-php.dev/v3/spc-bin/nightly/spc-linux-${ARCH}"
 
             chmod +x /usr/local/bin/spc
         - name: setup

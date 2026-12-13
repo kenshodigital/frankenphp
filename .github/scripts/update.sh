@@ -32,14 +32,14 @@ for template in .github/scripts/templates/*.yaml; do
   # Parses latest FrankenPHP tag from release info.
   frankenphp_release_tag="$(jq --raw-output '.tag_name' <<< "${frankenphp_release}")"
   [[ "${frankenphp_release_tag}" =~ ^v((([0-9]+)\.[0-9]+)\.[0-9]+)$ ]]
-  FRANKENPHP_VERSION="${BASH_REMATCH[1]}"
-  FRANKENPHP_VERSION_MAJOR_MINOR="${BASH_REMATCH[2]}"
-  FRANKENPHP_VERSION_MAJOR="${BASH_REMATCH[3]}"
+  TEMPLATE_FRANKENPHP_VERSION="${BASH_REMATCH[1]}"
+  TEMPLATE_FRANKENPHP_VERSION_MAJOR_MINOR="${BASH_REMATCH[2]}"
+  TEMPLATE_FRANKENPHP_VERSION_MAJOR="${BASH_REMATCH[3]}"
 
   # Parses latest FrankenPHP release date from release info.
   frankenphp_release_date="$(jq --raw-output '.published_at' <<< "${frankenphp_release}")"
   [[ "${frankenphp_release_date}" =~ ^([0-9]{4}-[0-9]{2}-[0-9]{2}) ]]
-  RELEASE_DATE="${BASH_REMATCH[1]}"
+  TEMPLATE_RELEASE_DATE="${BASH_REMATCH[1]}"
 
 
   # Fetches PHP release info from repository.
@@ -55,8 +55,8 @@ for template in .github/scripts/templates/*.yaml; do
   fi
 
   # Parses latest PHP version from release info.
-  PHP_VERSION="$(jq --raw-output '.version' <<< "${php_release}")"
-  PHP_VERSION_MAJOR_MINOR="${php_version_major_minor}"
+  TEMPLATE_PHP_VERSION="$(jq --raw-output '.version' <<< "${php_release}")"
+  TEMPLATE_PHP_VERSION_MAJOR_MINOR="${php_version_major_minor}"
 
   # Parses latest PHP release date from release info.
   if [[ "$(uname -s)" == 'Darwin' ]]; then
@@ -64,8 +64,8 @@ for template in .github/scripts/templates/*.yaml; do
   else
     php_release_date="$(LC_ALL=C date -d "$(jq --raw-output '.date' <<< "${php_release}")" +%Y-%m-%d)"
   fi
-  if [[ "${php_release_date}" > "${RELEASE_DATE}" ]]; then
-    RELEASE_DATE="${php_release_date}"
+  if [[ "${php_release_date}" > "${TEMPLATE_RELEASE_DATE}" ]]; then
+    TEMPLATE_RELEASE_DATE="${php_release_date}"
   fi
 
 
@@ -84,32 +84,32 @@ for template in .github/scripts/templates/*.yaml; do
     # Parses latest Composer tag from release info.
     composer_release_tag="$(jq --raw-output '.tag_name' <<< "${composer_release}")"
     [[ "${composer_release_tag}" =~ ^([0-9]+\.[0-9]+\.[0-9]+)$ ]]
-    COMPOSER_VERSION="${BASH_REMATCH[1]}"
+    TEMPLATE_COMPOSER_VERSION="${BASH_REMATCH[1]}"
 
     # Parses latest Composer release date from release info.
     composer_release_date="$(jq --raw-output '.published_at' <<< "${composer_release}")"
     [[ "${composer_release_date}" =~ ^([0-9]{4}-[0-9]{2}-[0-9]{2}) ]]
-    if [[ "${BASH_REMATCH[1]}" > "${RELEASE_DATE}" ]]; then
-      RELEASE_DATE="${BASH_REMATCH[1]}"
+    if [[ "${BASH_REMATCH[1]}" > "${TEMPLATE_RELEASE_DATE}" ]]; then
+      TEMPLATE_RELEASE_DATE="${BASH_REMATCH[1]}"
     fi
   else
-    COMPOSER_VERSION=""
+    TEMPLATE_COMPOSER_VERSION=""
   fi
 
 
   # Exports variables for template.
-  export FRANKENPHP_VERSION
-  export FRANKENPHP_VERSION_MAJOR
-  export FRANKENPHP_VERSION_MAJOR_MINOR
-  export PHP_VERSION
-  export PHP_VERSION_MAJOR_MINOR
-  export COMPOSER_VERSION
-  export RELEASE_DATE
+  export TEMPLATE_FRANKENPHP_VERSION
+  export TEMPLATE_FRANKENPHP_VERSION_MAJOR
+  export TEMPLATE_FRANKENPHP_VERSION_MAJOR_MINOR
+  export TEMPLATE_PHP_VERSION
+  export TEMPLATE_PHP_VERSION_MAJOR_MINOR
+  export TEMPLATE_RELEASE_DATE
+  export TEMPLATE_COMPOSER_VERSION
 
   # Renders template.
   # shellcheck disable=SC2016
   envsubst \
-    '${FRANKENPHP_VERSION},${FRANKENPHP_VERSION_MAJOR},${FRANKENPHP_VERSION_MAJOR_MINOR},${PHP_VERSION},${PHP_VERSION_MAJOR_MINOR},${COMPOSER_VERSION},${RELEASE_DATE}' \
+    '${TEMPLATE_FRANKENPHP_VERSION},${TEMPLATE_FRANKENPHP_VERSION_MAJOR},${TEMPLATE_FRANKENPHP_VERSION_MAJOR_MINOR},${TEMPLATE_PHP_VERSION},${TEMPLATE_PHP_VERSION_MAJOR_MINOR},${TEMPLATE_RELEASE_DATE},${TEMPLATE_COMPOSER_VERSION}' \
     < "${template}" \
     > "image/${definition}.yaml"
 done

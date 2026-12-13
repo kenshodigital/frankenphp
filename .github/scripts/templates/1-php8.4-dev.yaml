@@ -4,25 +4,25 @@ name: FrankenPHP
 image: ghcr.io/kenshodigital/frankenphp
 variant: dev
 tags:
-  - ${FRANKENPHP_VERSION_MAJOR}-php${PHP_VERSION_MAJOR_MINOR}-dev
-  - ${FRANKENPHP_VERSION_MAJOR}-php${PHP_VERSION}-dev
-  - ${FRANKENPHP_VERSION_MAJOR_MINOR}-php${PHP_VERSION_MAJOR_MINOR}-dev
-  - ${FRANKENPHP_VERSION_MAJOR_MINOR}-php${PHP_VERSION}-dev
-  - ${FRANKENPHP_VERSION}-php${PHP_VERSION_MAJOR_MINOR}-dev
-  - ${FRANKENPHP_VERSION}-php${PHP_VERSION}-dev
+  - ${TEMPLATE_FRANKENPHP_VERSION_MAJOR}-php${TEMPLATE_PHP_VERSION_MAJOR_MINOR}-dev
+  - ${TEMPLATE_FRANKENPHP_VERSION_MAJOR}-php${TEMPLATE_PHP_VERSION}-dev
+  - ${TEMPLATE_FRANKENPHP_VERSION_MAJOR_MINOR}-php${TEMPLATE_PHP_VERSION_MAJOR_MINOR}-dev
+  - ${TEMPLATE_FRANKENPHP_VERSION_MAJOR_MINOR}-php${TEMPLATE_PHP_VERSION}-dev
+  - ${TEMPLATE_FRANKENPHP_VERSION}-php${TEMPLATE_PHP_VERSION_MAJOR_MINOR}-dev
+  - ${TEMPLATE_FRANKENPHP_VERSION}-php${TEMPLATE_PHP_VERSION}-dev
 
 platforms:
   - linux/amd64
   - linux/arm64
 
 dates:
-  release: ${RELEASE_DATE}
+  release: ${TEMPLATE_RELEASE_DATE}
 
 vars:
-  RELEASE_DATE: ${RELEASE_DATE}
-  FRANKENPHP_VERSION: ${FRANKENPHP_VERSION}
-  PHP_VERSION: ${PHP_VERSION}
-  COMPOSER_VERSION: ${COMPOSER_VERSION}
+  ARCH: '#{ target.arch == "arm64" ? "aarch64" : "amd64" }'
+  FRANKENPHP_VERSION: ${TEMPLATE_FRANKENPHP_VERSION}
+  PHP_VERSION: ${TEMPLATE_PHP_VERSION}
+  COMPOSER_VERSION: ${TEMPLATE_COMPOSER_VERSION}
 
 contents:
   repositories:
@@ -76,15 +76,12 @@ contents:
         - name: download
           privileged: true
           runs: |
-            arch="$(uname -m)"
-            [[ "${arch}" == 'arm64' ]] && arch='aarch64'
-
             curl \
             --fail \
             --location \
             --output '/usr/local/bin/spc' \
             --silent \
-            "https://dl.static-php.dev/v3/spc-bin/nightly/spc-linux-${arch}"
+            "https://dl.static-php.dev/v3/spc-bin/nightly/spc-linux-${ARCH}"
 
             chmod +x /usr/local/bin/spc
         - name: setup
@@ -98,14 +95,12 @@ contents:
             spc install-pkg upx
         - name: build
           privileged: true
+          environment:
+            SPC_TARGET: ${ARCH}-linux-musl -dynamic
           secrets:
             - id: GIT_AUTH_TOKEN
               env: GITHUB_TOKEN
           runs: |
-            arch="$(uname -m)"
-            [[ "${arch}" == 'arm64' ]] && arch='aarch64'
-            export SPC_TARGET="${arch}-linux-musl -dynamic"
-
             spc doctor
             spc build:php \
               'brotli,ctype,curl,dom,fileinfo,filter,iconv,intl,libxml,mbregex,mbstring,opcache,openssl,password-argon2,phar,pdo,pdo_sqlite,session,simplexml,sodium,sqlite3,tokenizer,xml,xmlwriter,zip,zlib,zstd' \
