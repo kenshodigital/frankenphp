@@ -161,7 +161,7 @@ paths:
     content: |
       [xdebug]
       zend_extension="/usr/local/lib/php/modules/xdebug.so"
-      xdebug.client_host=host.docker.internal
+      xdebug.discover_client_host=true
       xdebug.log_level=0
       xdebug.mode=develop,coverage,debug
       xdebug.start_with_request=yes
