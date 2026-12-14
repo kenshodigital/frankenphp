@@ -20,6 +20,7 @@ dates:
 
 vars:
   ARCH: '#{ target.arch == "arm64" ? "aarch64" : "amd64" }'
+  STATICPHP_VERSION: ${TEMPLATE_STATICPHP_VERSION}
   FRANKENPHP_VERSION: ${TEMPLATE_FRANKENPHP_VERSION}
   PHP_VERSION: ${TEMPLATE_PHP_VERSION}
 
@@ -56,7 +57,7 @@ contents:
           - ca-certificates-bundle
           - curl
         files:
-          - url: https://dl.static-php.dev/v3/spc-bin/nightly/spc-linux-${ARCH}
+          - url: https://dl.static-php.dev/v3/spc-bin/${STATICPHP_VERSION}/spc-linux-${ARCH}
             path: /usr/local/bin/spc
             mode: "0755"
       pipeline:
@@ -67,7 +68,6 @@ contents:
               env: GITHUB_TOKEN
           runs: |
             spc doctor --auto-fix
-            spc install-pkg upx
             spc build:frankenphp \
               'brotli,ctype,curl,dom,fileinfo,filter,iconv,intl,libxml,mbregex,mbstring,opcache,openssl,password-argon2,pdo,pdo_sqlite,session,simplexml,sodium,sqlite3,tokenizer,xml,zlib,zstd' \
               --dl-custom-git='frankenphp:v${FRANKENPHP_VERSION}:https://github.com/php/frankenphp' \
