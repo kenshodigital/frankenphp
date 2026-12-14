@@ -101,7 +101,9 @@ for template in .github/scripts/templates/*.yaml; do
       curl --fail --silent --show-error --location \
         -H "Authorization: Bearer ${GH_TOKEN:-${GITHUB_TOKEN}}" \
         'https://api.github.com/repos/composer/composer/releases' \
-      | jq '[.[] | select(.prerelease == false and .draft == false)] | first // empty'
+      | jq \
+        --arg prefix "2." \
+        '[.[] | select(.tag_name | startswith($prefix)) | select(.prerelease == false and .draft == false)] | first // empty'
     )"
     if [[ -z "${composer_release}" ]]; then
       continue
