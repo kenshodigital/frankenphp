@@ -19,7 +19,7 @@ dates:
   release: 2026-12-13
 
 vars:
-  ARCH: '#{ target.arch == "arm64" ? "aarch64" : "amd64" }'
+  ARCH: '#{ target.arch == "arm64" ? "aarch64" : "x86_64" }'
   STATICPHP_VERSION: 3.0.1
   FRANKENPHP_VERSION: 1.14.1
   PHP_VERSION: 8.5.13
