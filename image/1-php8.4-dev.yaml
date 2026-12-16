@@ -16,10 +16,11 @@ platforms:
   - linux/arm64
 
 dates:
-  release: 2026-12-09
+  release: 2026-12-13
 
 vars:
-  RELEASE_DATE: 2026-12-09
+  ARCH: '#{ target.arch == "arm64" ? "aarch64" : "amd64" }'
+  STATICPHP_VERSION: 3.0.1
   FRANKENPHP_VERSION: 1.14.1
   PHP_VERSION: 8.4.28
   COMPOSER_VERSION: 2.11.4
@@ -38,13 +39,13 @@ contents:
     - tzdata
     - 7zip
   files:
-    - url: https://raw.githubusercontent.com/php/php-src/refs/tags/php-8.4.28/php.ini-development
+    - url: https://raw.githubusercontent.com/php/php-src/refs/tags/php-${PHP_VERSION}/php.ini-development
       path: /usr/local/etc/php/php.ini
       mode: "0755"
-    - url: https://raw.githubusercontent.com/php/frankenphp/refs/tags/v1.14.1/package/content/index.php
+    - url: https://raw.githubusercontent.com/php/frankenphp/refs/tags/v${FRANKENPHP_VERSION}/package/content/index.php
       path: /srv/public/index.php
       mode: "0755"
-    - url: https://github.com/composer/composer/releases/download/2.11.4/composer.phar
+    - url: https://github.com/composer/composer/releases/download/${COMPOSER_VERSION}/composer.phar
       path: /usr/local/bin/composer
       mode: "0755"
     - url: https://composer.github.io/snapshots.pub
@@ -72,51 +73,30 @@ contents:
           - ca-certificates-bundle
           - curl
           - musl
+        files:
+          - url: https://dl.static-php.dev/v3/spc-bin/${STATICPHP_VERSION}/spc-linux-${ARCH}
+            path: /usr/local/bin/spc
+            mode: "0755"
       pipeline:
-        - name: download
-          privileged: true
-          runs: |
-            arch="$(uname -m)"
-            [[ "${arch}" == 'arm64' ]] && arch='aarch64'
-
-            curl \
-            --fail \
-            --location \
-            --output '/usr/local/bin/spc' \
-            --silent \
-            "https://dl.static-php.dev/v3/spc-bin/nightly/spc-linux-${arch}"
-
-            chmod +x /usr/local/bin/spc
-        - name: setup
-          privileged: true
-          secrets:
-            - id: GIT_AUTH_TOKEN
-              env: GITHUB_TOKEN
-          runs: |
-            apk update
-            spc doctor --auto-fix
-            spc install-pkg upx
         - name: build
           privileged: true
+          environment:
+            SPC_TARGET: ${ARCH}-linux-musl -dynamic
           secrets:
             - id: GIT_AUTH_TOKEN
               env: GITHUB_TOKEN
           runs: |
-            arch="$(uname -m)"
-            [[ "${arch}" == 'arm64' ]] && arch='aarch64'
-            export SPC_TARGET="${arch}-linux-musl -dynamic"
-
-            spc doctor
+            spc doctor --auto-fix
             spc build:php \
               'brotli,ctype,curl,dom,fileinfo,filter,iconv,intl,libxml,mbregex,mbstring,opcache,openssl,password-argon2,phar,pdo,pdo_sqlite,session,simplexml,sodium,sqlite3,tokenizer,xml,xmlwriter,zip,zlib,zstd' \
               --build-cli \
               --build-frankenphp \
               --build-shared='xdebug' \
-              --dl-custom-git='frankenphp:v1.14.1:https://github.com/php/frankenphp' \
+              --dl-custom-git='frankenphp:v${FRANKENPHP_VERSION}:https://github.com/php/frankenphp' \
               --dl-parallel=10 \
               --dl-prefer-binary \
               --dl-retry=5 \
-              --dl-with-php='8.4.28' \
+              --dl-with-php='${PHP_VERSION}' \
               --enable-zts \
               --with-libs='nghttp2,nghttp3,ngtcp2' \
               --with-upx-pack
@@ -182,7 +162,7 @@ paths:
     content: |
       [xdebug]
       zend_extension="/usr/local/lib/php/modules/xdebug.so"
-      xdebug.client_host=host.docker.internal
+      xdebug.discover_client_host=true
       xdebug.log_level=0
       xdebug.mode=develop,coverage,debug
       xdebug.start_with_request=yes
