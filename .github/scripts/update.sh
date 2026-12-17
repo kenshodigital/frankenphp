@@ -71,7 +71,7 @@ for template in .github/scripts/templates/*.yaml; do
   # Fetches PHP release info from repository.
   php_release="$(
     curl --fail --silent --show-error --location \
-      "https://www.php.net/releases/?json=1&version=${php_version_major_minor}"
+      "https://www.php.net/releases/?json=1&version=${php_version_major_minor}&timestamp=$(date +%s)"
   )"
   if [[ -z "${php_release}" ]]; then
     continue
