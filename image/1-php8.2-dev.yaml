@@ -5,24 +5,24 @@ image: ghcr.io/kenshodigital/frankenphp
 variant: dev
 tags:
   - 1-php8.2-dev
-  - 1-php8.2.36-dev
+  - 1-php8.2.37-dev
   - 1.14-php8.2-dev
-  - 1.14-php8.2.36-dev
+  - 1.14-php8.2.37-dev
   - 1.14.1-php8.2-dev
-  - 1.14.1-php8.2.36-dev
+  - 1.14.1-php8.2.37-dev
 
 platforms:
   - linux/amd64
   - linux/arm64
 
 dates:
-  release: 2026-12-13
+  release: 2026-12-17
 
 vars:
   ARCH: '#{ target.arch == "arm64" ? "aarch64" : "x86_64" }'
   STATICPHP_VERSION: 3.0.1
   FRANKENPHP_VERSION: 1.14.1
-  PHP_VERSION: 8.2.36
+  PHP_VERSION: 8.2.37
   COMPOSER_VERSION: 2.11.4
 
 contents:
