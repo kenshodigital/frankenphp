@@ -8,7 +8,16 @@ The [build process][YmEcXD] for these FrankenPHP images uses the same declarativ
 
 The images are available as **runtime** and **dev** variants for all PHP versions that haven’t reached end of life yet.
 
-See all [available tags and versions][eC6unD].
+- [ghcr.io/kenshodigital/frankenphp:1-php8.2][LDB5hr]
+- [ghcr.io/kenshodigital/frankenphp:1-php8.2-dev][BR2eyp]
+- [ghcr.io/kenshodigital/frankenphp:1-php8.3][858zg4]
+- [ghcr.io/kenshodigital/frankenphp:1-php8.3-dev][ExFtR3]
+- [ghcr.io/kenshodigital/frankenphp:1-php8.4][ChuGBx]
+- [ghcr.io/kenshodigital/frankenphp:1-php8.4-dev][eBXPDL]
+- [ghcr.io/kenshodigital/frankenphp:1-php8.5][LEmsJs]
+- [ghcr.io/kenshodigital/frankenphp:1-php8.5-dev][TT5rxH]
+- [ghcr.io/kenshodigital/frankenphp:1-php8.6][f6pJTr]
+- [ghcr.io/kenshodigital/frankenphp:1-php8.6-dev][Aqhegh]
 
 ## Using the images
 
@@ -220,7 +229,16 @@ Docker Hardened Images run as the `nonroot` user by default. Make sure this user
 [bSpdG5]: https://www.docker.com/products/hardened-images/
 [ZyMjUe]: https://frankenphp.dev
 [YmEcXD]: https://docs.docker.com/dhi/how-to/build/
-[eC6unD]: https://github.com/kenshodigital/frankenphp/pkgs/container/frankenphp/versions?filters%5Bversion_type%5D=tagged
+[LDB5hr]: https://github.com/kenshodigital/frankenphp/blob/main/image/1-php8.2.yaml
+[BR2eyp]: https://github.com/kenshodigital/frankenphp/blob/main/image/1-php8.2-dev.yaml
+[858zg4]: https://github.com/kenshodigital/frankenphp/blob/main/image/1-php8.3.yaml
+[ExFtR3]: https://github.com/kenshodigital/frankenphp/blob/main/image/1-php8.3-dev.yaml
+[ChuGBx]: https://github.com/kenshodigital/frankenphp/blob/main/image/1-php8.4.yaml
+[eBXPDL]: https://github.com/kenshodigital/frankenphp/blob/main/image/1-php8.4-dev.yaml
+[LEmsJs]: https://github.com/kenshodigital/frankenphp/blob/main/image/1-php8.5.yaml
+[TT5rxH]: https://github.com/kenshodigital/frankenphp/blob/main/image/1-php8.5-dev.yaml
+[f6pJTr]: https://github.com/kenshodigital/frankenphp/blob/main/image/1-php8.6.yaml
+[Aqhegh]: https://github.com/kenshodigital/frankenphp/blob/main/image/1-php8.6-dev.yaml
 [2nUp8C]: https://caddyserver.com
 [jMqJqq]: https://frankenphp.dev/docs/config/
 [Et32Qb]: https://getcomposer.org
