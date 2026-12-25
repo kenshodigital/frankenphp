@@ -8,20 +8,20 @@ tags:
   - 1-php8.3.38-dev
   - 1.14-php8.3-dev
   - 1.14-php8.3.38-dev
-  - 1.14.2-php8.3-dev
-  - 1.14.2-php8.3.38-dev
+  - 1.14.3-php8.3-dev
+  - 1.14.3-php8.3.38-dev
 
 platforms:
   - linux/amd64
   - linux/arm64
 
 dates:
-  release: 2026-12-17
+  release: 2026-12-24
 
 vars:
   ARCH: '#{ target.arch == "arm64" ? "aarch64" : "x86_64" }'
   STATICPHP_VERSION: 3.0.1
-  FRANKENPHP_VERSION: 1.14.2
+  FRANKENPHP_VERSION: 1.14.3
   PHP_VERSION: 8.3.38
   COMPOSER_VERSION: 2.11.4
 
